@@ -173,11 +173,15 @@ export function DailyBriefingCard({
       aria-label={`รายงานสรุปประจำวันที่ ${dateLabel}`}
       className="clay-card overflow-hidden"
     >
-      {/* Blue 3D Clay Hero Header Band */}
+      {/* Sky Blue + Mint + Pastel Yellow 3D Clay Hero Header Band */}
       <div className="relative clay-hero-band px-6 py-5 text-white overflow-hidden">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-white/18 blur-3xl"
+          className="pointer-events-none absolute -right-14 -top-20 h-56 w-56 rounded-full bg-amber-200/35 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/3 -bottom-24 h-52 w-52 rounded-full bg-emerald-200/30 blur-3xl"
         />
 
         <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -189,7 +193,7 @@ export function DailyBriefingCard({
             </div>
             <h2 className="font-display text-xl sm:text-[22px] font-semibold tracking-tight text-white">
               สรุปแจ้งรับทราบประจำวันที่{' '}
-              <span className="font-mono tabular-nums text-sky-100">
+              <span className="font-mono tabular-nums text-amber-200">
                 {dateLabel}
               </span>
             </h2>
@@ -238,12 +242,12 @@ export function DailyBriefingCard({
             <button
               type="button"
               onClick={onCopyBriefing}
-              className="clay-btn-white inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold whitespace-nowrap"
+              className="clay-btn-yellow inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold whitespace-nowrap"
             >
               {copiedBriefing ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-emerald-600" />
-                  <span className="text-emerald-700">คัดลอกข้อความแล้ว</span>
+                  <Check className="w-3.5 h-3.5 text-emerald-700" />
+                  <span className="text-emerald-800">คัดลอกข้อความแล้ว</span>
                 </>
               ) : (
                 <>
@@ -256,7 +260,7 @@ export function DailyBriefingCard({
             <button
               type="button"
               onClick={onExportDailyExcel}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-white/18 hover:bg-white/26 border border-white/30 rounded-2xl transition-all whitespace-nowrap shadow-[inset_2px_3px_6px_rgba(255,255,255,0.28)]"
+              className="clay-btn-emerald inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5" />
               <span>รายงาน Excel วัน {dateLabel}</span>
@@ -370,51 +374,51 @@ export function DailyBriefingCard({
                           </div>
                         </div>
 
-                        {/* 3-Metric Row: มาทันเวลา / มาสาย / ไม่มา */}
-                        <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-100">
-                          <div>
-                            <div className="text-[11px] text-slate-500">
+                        {/* 3-Metric Row: มาทันเวลา (Light Green) / มาสาย (Pastel Yellow) / ไม่มา */}
+                        <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-sky-100/90">
+                          <div className="rounded-xl bg-[#E7FCEB]/90 px-2.5 py-2 shadow-[inset_1px_1px_4px_rgba(255,255,255,0.9)]">
+                            <div className="text-[11px] text-emerald-800/85">
                               มาทันเวลา
                             </div>
                             <div className="font-mono text-base font-semibold text-emerald-700 tabular-nums mt-0.5">
                               {group.onTime}{' '}
-                              <span className="text-[11px] font-sans font-normal text-slate-500">
+                              <span className="text-[11px] font-sans font-normal text-emerald-700/75">
                                 คน
                               </span>
                             </div>
                           </div>
 
-                          <div>
-                            <div className="text-[11px] text-slate-500">
+                          <div className="rounded-xl bg-[#FEF7CA]/90 px-2.5 py-2 shadow-[inset_1px_1px_4px_rgba(255,255,255,0.9)]">
+                            <div className="text-[11px] text-amber-900/85">
                               มาสาย
                             </div>
                             <div
                               className={`font-mono text-base font-semibold tabular-nums mt-0.5 ${
                                 group.late > 0
-                                  ? 'text-amber-700'
-                                  : 'text-slate-400'
+                                  ? 'text-amber-800'
+                                  : 'text-amber-700/45'
                               }`}
                             >
                               {group.late}{' '}
-                              <span className="text-[11px] font-sans font-normal text-slate-500">
+                              <span className="text-[11px] font-sans font-normal text-amber-800/75">
                                 คน
                               </span>
                             </div>
                           </div>
 
-                          <div>
-                            <div className="text-[11px] text-slate-500">
+                          <div className="rounded-xl bg-[#EDF5FF]/90 px-2.5 py-2 shadow-[inset_1px_1px_4px_rgba(255,255,255,0.9)]">
+                            <div className="text-[11px] text-[#4C7098]">
                               ไม่มา / ไม่พบสแกน
                             </div>
                             <div
                               className={`font-mono text-base font-semibold tabular-nums mt-0.5 ${
                                 group.absent > 0
                                   ? 'text-rose-700'
-                                  : 'text-slate-400'
+                                  : 'text-[#89A8C9]'
                               }`}
                             >
                               {group.absent}{' '}
-                              <span className="text-[11px] font-sans font-normal text-slate-500">
+                              <span className="text-[11px] font-sans font-normal text-[#5F81A8]">
                                 คน
                               </span>
                             </div>
@@ -423,15 +427,15 @@ export function DailyBriefingCard({
 
                         {/* Stacked Proportion Bar */}
                         <div className="mt-3 flex items-center gap-2.5">
-                          <div className="h-1.5 flex-1 bg-slate-100 rounded-full overflow-hidden flex">
+                          <div className="h-2 flex-1 bg-sky-100/80 rounded-full overflow-hidden flex shadow-[inset_1px_2px_4px_rgba(37,114,218,0.12)]">
                             <div
                               style={{ width: `${wOnTime}%` }}
-                              className="bg-emerald-500"
+                              className="bg-emerald-400"
                               title={`มาทันเวลา ${group.onTime} คน`}
                             />
                             <div
                               style={{ width: `${wLate}%` }}
-                              className="bg-amber-500"
+                              className="bg-amber-300"
                               title={`มาสาย ${group.late} คน`}
                             />
                             <div
@@ -440,7 +444,7 @@ export function DailyBriefingCard({
                               title={`ไม่มา/ไม่พบสแกน ${group.absent} คน`}
                             />
                           </div>
-                          <span className="font-mono text-[10px] text-slate-500 tabular-nums shrink-0">
+                          <span className="font-mono text-[10px] text-emerald-700 font-semibold tabular-nums shrink-0">
                             ทันเวลา {Math.round(wOnTime)}%
                           </span>
                         </div>

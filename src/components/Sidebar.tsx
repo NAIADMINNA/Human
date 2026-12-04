@@ -110,12 +110,14 @@ export function Sidebar({
         </span>
         {typeof item.count === 'number' && item.count > 0 && (
           <span
-            className={`font-mono text-xs tabular-nums shrink-0 ${
+            className={`font-mono text-[11px] tabular-nums shrink-0 px-2 py-0.5 rounded-xl ${
               isActive
-                ? 'text-sky-100 font-semibold'
+                ? 'bg-white/22 text-white font-semibold'
                 : item.warn
-                ? 'text-amber-600 font-semibold'
-                : 'text-[#4D77AA] font-medium'
+                ? 'bg-[#FEF08A] text-[#7A4B06] font-semibold shadow-[inset_1px_1px_3px_rgba(255,255,255,0.85)]'
+                : item.id === 'dashboard'
+                ? 'bg-[#BBF7D0] text-[#065F46] font-semibold shadow-[inset_1px_1px_3px_rgba(255,255,255,0.85)]'
+                : 'bg-sky-100/80 text-[#3B699E] font-medium'
             }`}
           >
             {item.count}
@@ -186,9 +188,12 @@ export function Sidebar({
 
       {/* Active Dataset Summary Footer */}
       <div className="p-3.5">
-        <div className="clay-subcard p-4 space-y-3 text-xs">
-          <div className="text-[11px] font-semibold text-[#4775A9]">
-            ชุดข้อมูลที่กำลังตรวจสอบ
+        <div className="clay-mint-card p-4 space-y-3 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-emerald-800">
+              ชุดข้อมูลที่กำลังตรวจสอบ
+            </span>
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-300 ring-2 ring-white shadow-xs shrink-0" aria-hidden="true" />
           </div>
 
           <div className="space-y-2.5 text-[#254973]">
@@ -198,7 +203,7 @@ export function Sidebar({
                 <div className="font-medium text-[#123764] truncate" title={excelFileName}>
                   {excelFileName}
                 </div>
-                <div className="text-[11px] text-[#557CA8] tabular-nums">
+                <div className="text-[11px] text-emerald-800/80 tabular-nums">
                   รายชื่ออ้างอิง {totalExcel} คน
                 </div>
               </div>
@@ -210,7 +215,7 @@ export function Sidebar({
                 <div className="font-medium text-[#123764] truncate" title={pdfFileName}>
                   {pdfFileName}
                 </div>
-                <div className="text-[11px] text-[#557CA8] tabular-nums">
+                <div className="text-[11px] text-emerald-800/80 tabular-nums">
                   ข้อมูลสแกน {totalPdf} คน
                 </div>
               </div>
@@ -218,9 +223,9 @@ export function Sidebar({
           </div>
 
           {reportDateRange && (
-            <div className="pt-2.5 border-t border-sky-100 text-[11px] text-[#557CA8] flex items-center justify-between">
+            <div className="pt-2.5 border-t border-emerald-200/70 text-[11px] text-emerald-800/85 flex items-center justify-between">
               <span>รอบรายงาน</span>
-              <span className="font-mono text-[#1755B0] font-semibold tabular-nums">
+              <span className="font-mono text-[#7A4B06] bg-[#FEF3B8] px-2 py-0.5 rounded-lg font-semibold tabular-nums">
                 {reportDateRange}
               </span>
             </div>

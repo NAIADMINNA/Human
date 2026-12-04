@@ -714,7 +714,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => setActiveView('setup')}
-              className="clay-btn-soft inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
+              className="clay-btn-yellow inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
             >
               <Upload className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">อัปโหลดไฟล์ใหม่</span>
@@ -825,7 +825,7 @@ export default function App() {
                     type="button"
                     disabled={isBatchImporting}
                     onClick={() => quickMultiPdfRef.current?.click()}
-                    className="clay-btn-soft inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0"
+                    className="clay-btn-emerald inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0"
                   >
                     <FolderUp className="w-3.5 h-3.5" />
                     <span>
@@ -866,7 +866,7 @@ export default function App() {
                           {tab.thaiDateLabel}
                         </span>
                         {isActive && (
-                          <span className="text-[10px] font-semibold text-[#1D6EE2]">
+                          <span className="text-[10px] font-semibold text-emerald-800 bg-[#C7F9DC] px-2 py-0.5 rounded-lg">
                             กำลังแสดงผล
                           </span>
                         )}

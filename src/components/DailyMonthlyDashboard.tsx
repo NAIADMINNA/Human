@@ -328,11 +328,15 @@ export function DailyMonthlyDashboard({
 
   return (
     <div className="space-y-6">
-      {/* 1. Blue 3D Clay Hero Banner */}
+      {/* 1. Sky Blue + Mint + Pastel Yellow 3D Clay Hero Banner */}
       <section className="relative overflow-hidden clay-hero text-white">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-white/18 blur-3xl"
+          className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-amber-200/35 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/4 -bottom-28 h-64 w-64 rounded-full bg-emerald-200/30 blur-3xl"
         />
 
         <div className="relative px-6 py-6 lg:px-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
@@ -350,7 +354,7 @@ export function DailyMonthlyDashboard({
               <span aria-hidden="true" className="text-white/35">
                 ·
               </span>
-              <span className="font-mono tabular-nums text-white font-semibold">
+              <span className="font-mono tabular-nums text-amber-200 font-semibold">
                 บันทึกแล้ว {totals.days} วันทำการ
               </span>
               <span aria-hidden="true" className="text-white/35">
@@ -358,7 +362,7 @@ export function DailyMonthlyDashboard({
               </span>
               <span>
                 บุคลากร{' '}
-                <strong className="font-mono font-semibold text-white tabular-nums">
+                <strong className="font-mono font-semibold text-emerald-200 tabular-nums">
                   {masterEmployeeCount}
                 </strong>{' '}
                 คน ({masterExcelFileName})
@@ -403,7 +407,7 @@ export function DailyMonthlyDashboard({
               type="button"
               disabled={isBatchImporting}
               onClick={() => batchInputRef.current?.click()}
-              className="clay-btn-white inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-60 whitespace-nowrap shrink-0"
+              className="clay-btn-yellow inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-60 whitespace-nowrap shrink-0"
             >
               <FolderUp className="w-4 h-4" />
               <span>
@@ -417,9 +421,9 @@ export function DailyMonthlyDashboard({
               <button
                 type="button"
                 onClick={onSaveCurrentDay}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-white/18 hover:bg-white/26 border border-white/30 rounded-2xl transition-all whitespace-nowrap shrink-0 shadow-[inset_2px_3px_6px_rgba(255,255,255,0.28)]"
+                className="clay-btn-emerald inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold whitespace-nowrap shrink-0"
               >
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-200" />
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
                 <span>บันทึกวัน {currentDayLabel}</span>
               </button>
             )}
@@ -435,7 +439,7 @@ export function DailyMonthlyDashboard({
                   auditMode
                 )
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-white/14 hover:bg-white/22 border border-white/25 disabled:opacity-40 rounded-2xl transition-all whitespace-nowrap shrink-0"
+              className="clay-btn-white inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold disabled:opacity-40 whitespace-nowrap shrink-0"
             >
               <Download className="w-3.5 h-3.5" />
               <span>ส่งออก Excel</span>
@@ -444,7 +448,7 @@ export function DailyMonthlyDashboard({
         </div>
       </section>
 
-      {/* 2. Puffy 4-Metric KPI Cards */}
+      {/* 2. Puffy 4-Metric KPI Cards (Sky Blue + Light Green + Pastel Yellow) */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div className="clay-subcard px-5 py-4">
           <div className="text-xs font-medium text-[#4A709B]">
@@ -461,29 +465,29 @@ export function DailyMonthlyDashboard({
           </div>
         </div>
 
-        <div className="clay-subcard px-5 py-4">
-          <div className="text-xs font-medium text-[#4A709B]">
+        <div className="clay-mint-card px-5 py-4">
+          <div className="text-xs font-medium text-emerald-800/90">
             อัตราเข้างานทันเวลาเฉลี่ย
           </div>
-          <div className="mt-1.5 font-display text-3xl font-bold font-mono tabular-nums text-emerald-600 tracking-tight">
+          <div className="mt-1.5 font-display text-3xl font-bold font-mono tabular-nums text-emerald-700 tracking-tight">
             {totals.avgOnTimeRate}%
           </div>
-          <div className="mt-1 text-[11px] text-[#5B81AA] font-mono tabular-nums">
+          <div className="mt-1 text-[11px] text-emerald-800/80 font-mono tabular-nums">
             เฉลี่ย {totals.avgOnTimePerDay} คน/วัน
           </div>
         </div>
 
-        <div className="clay-subcard px-5 py-4">
-          <div className="text-xs font-medium text-[#4A709B]">
+        <div className="clay-yellow-card px-5 py-4">
+          <div className="text-xs font-medium text-amber-900/90">
             มาสายสะสมทั้งหมด
           </div>
-          <div className="mt-1.5 font-display text-3xl font-bold font-mono tabular-nums text-amber-600 tracking-tight">
+          <div className="mt-1.5 font-display text-3xl font-bold font-mono tabular-nums text-amber-800 tracking-tight">
             {totals.totalLate}{' '}
-            <span className="text-sm font-sans font-normal text-[#6C90B8]">
+            <span className="text-sm font-sans font-normal text-amber-800/75">
               ครั้ง
             </span>
           </div>
-          <div className="mt-1 text-[11px] text-[#5B81AA]">
+          <div className="mt-1 text-[11px] text-amber-900/80">
             จำนวนบุคลากรที่เคยสาย {totals.uniqueLatePeople} คน
           </div>
         </div>
@@ -563,28 +567,28 @@ export function DailyMonthlyDashboard({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-sky-100 text-xs">
-                    <div>
-                      <div className="text-[10px] text-[#5B81AA]">ทันเวลา</div>
-                      <div className="font-mono font-semibold text-emerald-600 tabular-nums mt-0.5">
+                  <div className="grid grid-cols-3 gap-1.5 mt-3 pt-3 border-t border-sky-100 text-xs">
+                    <div className="rounded-xl bg-[#E7FCEB]/90 px-2 py-1.5">
+                      <div className="text-[10px] text-emerald-800/85">ทันเวลา</div>
+                      <div className="font-mono font-semibold text-emerald-700 tabular-nums mt-0.5">
                         {g.onTimeDays}
                       </div>
                     </div>
-                    <div>
-                      <div className="text-[10px] text-[#5B81AA]">มาสาย</div>
+                    <div className="rounded-xl bg-[#FEF7CA]/90 px-2 py-1.5">
+                      <div className="text-[10px] text-amber-900/85">มาสาย</div>
                       <div
                         className={`font-mono font-semibold tabular-nums mt-0.5 ${
-                          g.lateCount > 0 ? 'text-amber-600' : 'text-sky-200'
+                          g.lateCount > 0 ? 'text-amber-800' : 'text-amber-700/40'
                         }`}
                       >
                         {g.lateCount}
                       </div>
                     </div>
-                    <div>
-                      <div className="text-[10px] text-[#5B81AA]">ไม่มา</div>
+                    <div className="rounded-xl bg-[#EDF5FF]/90 px-2 py-1.5">
+                      <div className="text-[10px] text-[#4C7098]">ไม่มา</div>
                       <div
                         className={`font-mono font-semibold tabular-nums mt-0.5 ${
-                          g.absentDays > 0 ? 'text-rose-600' : 'text-sky-200'
+                          g.absentDays > 0 ? 'text-rose-600' : 'text-[#89A8C9]'
                         }`}
                       >
                         {g.absentDays}

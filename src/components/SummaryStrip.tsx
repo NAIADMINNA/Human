@@ -27,7 +27,11 @@ export function SummaryStrip({
     value: number;
     subtext: string;
     accentClass: string;
+    labelClass: string;
+    subtextClass: string;
     activeBarClass: string;
+    cardClass: string;
+    activeCardClass: string;
   }> = [
     {
       key: 'all',
@@ -35,23 +39,35 @@ export function SummaryStrip({
       value: summary.totalExcel,
       subtext: `พบใน PDF ${summary.totalPdf} คน`,
       accentClass: 'text-[#144382]',
+      labelClass: 'text-[#4A709B]',
+      subtextClass: 'text-[#5C80A8]',
       activeBarClass: 'bg-[#2680F3]',
+      cardClass: 'clay-subcard',
+      activeCardClass: 'clay-subcard-active',
     },
     {
       key: 'on_time',
       label: isMorning ? 'เข้างานทันเวลา (เช้า)' : 'มาปกติตรงเวลา',
       value: summary.onTime,
       subtext: `${summary.totalExcel ? Math.round((summary.onTime / summary.totalExcel) * 100) : 0}% ของทั้งหมด`,
-      accentClass: 'text-emerald-600',
+      accentClass: 'text-emerald-700',
+      labelClass: 'text-emerald-800/90',
+      subtextClass: 'text-emerald-700/80',
       activeBarClass: 'bg-emerald-500',
+      cardClass: 'clay-mint-card',
+      activeCardClass: 'clay-mint-card-active',
     },
     {
       key: 'late',
       label: isMorning ? 'มาสายตอนเช้า' : 'มาสาย',
       value: summary.late,
       subtext: 'สแกนเกินเวลาเข้างานที่กำหนด',
-      accentClass: 'text-amber-600',
+      accentClass: 'text-amber-800',
+      labelClass: 'text-amber-900/90',
+      subtextClass: 'text-amber-800/80',
       activeBarClass: 'bg-amber-500',
+      cardClass: 'clay-yellow-card',
+      activeCardClass: 'clay-yellow-card-active',
     },
     {
       key: 'incomplete_scan',
@@ -59,7 +75,11 @@ export function SummaryStrip({
       value: summary.incompleteScan,
       subtext: isMorning ? 'พบเฉพาะสแกนช่วงบ่าย/เย็น' : 'ต้องตรวจสอบ/บันทึกชี้แจง',
       accentClass: 'text-orange-600',
+      labelClass: 'text-[#4A709B]',
+      subtextClass: 'text-[#5C80A8]',
       activeBarClass: 'bg-orange-500',
+      cardClass: 'clay-subcard',
+      activeCardClass: 'clay-subcard-active',
     },
     {
       key: 'no_scan',
@@ -67,7 +87,11 @@ export function SummaryStrip({
       value: summary.noScan,
       subtext: 'มีชื่อใน PDF แต่ไม่มีเวลา (ลา/ลืมสแกน)',
       accentClass: 'text-rose-600',
+      labelClass: 'text-[#4A709B]',
+      subtextClass: 'text-[#5C80A8]',
       activeBarClass: 'bg-rose-500',
+      cardClass: 'clay-subcard',
+      activeCardClass: 'clay-subcard-active',
     },
     {
       key: 'not_in_pdf',
@@ -75,7 +99,11 @@ export function SummaryStrip({
       value: summary.notInPdf,
       subtext: 'มีใน Excel แต่ไม่ปรากฏใน PDF',
       accentClass: 'text-[#52749C]',
+      labelClass: 'text-[#4A709B]',
+      subtextClass: 'text-[#5C80A8]',
       activeBarClass: 'bg-sky-400',
+      cardClass: 'clay-subcard',
+      activeCardClass: 'clay-subcard-active',
     },
   ];
 
@@ -94,7 +122,7 @@ export function SummaryStrip({
               onSelectFilter(isSelected && item.key !== 'all' ? 'all' : item.key)
             }
             className={`relative overflow-hidden text-left px-4 py-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 ${
-              isSelected ? 'clay-subcard-active' : 'clay-subcard'
+              isSelected ? item.activeCardClass : item.cardClass
             }`}
           >
             {isSelected && (
@@ -103,7 +131,7 @@ export function SummaryStrip({
                 className={`absolute inset-x-4 top-0 h-[3px] rounded-b-full ${item.activeBarClass}`}
               />
             )}
-            <div className="text-xs font-medium text-[#4A709B] truncate">
+            <div className={`text-xs font-medium truncate ${item.labelClass}`}>
               {item.label}
             </div>
             <div
@@ -111,7 +139,7 @@ export function SummaryStrip({
             >
               {item.value}
             </div>
-            <div className="mt-1 text-[11px] text-[#5C80A8] truncate">
+            <div className={`mt-1 text-[11px] truncate ${item.subtextClass}`}>
               {item.subtext}
             </div>
           </button>
