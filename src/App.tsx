@@ -808,30 +808,30 @@ export default function App() {
                     </button>
                   </div>
 
-                  <input
-                    ref={quickMultiPdfRef}
-                    type="file"
-                    accept=".pdf"
-                    multiple
-                    className="hidden"
-                    onChange={(e) => {
-                      if (e.target.files && e.target.files.length > 0) {
-                        void handleBatchUploadPdfs(e.target.files);
-                      }
-                      e.target.value = '';
-                    }}
-                  />
-                  <button
-                    type="button"
-                    disabled={isBatchImporting}
-                    onClick={() => quickMultiPdfRef.current?.click()}
-                    className="clay-btn-emerald inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0"
+                  <label
+                    className={`clay-btn-emerald inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer select-none ${
+                      isBatchImporting ? 'opacity-60 pointer-events-none' : ''
+                    }`}
                   >
+                    <input
+                      ref={quickMultiPdfRef}
+                      type="file"
+                      accept=".pdf,application/pdf"
+                      multiple
+                      disabled={isBatchImporting}
+                      className="sr-only"
+                      onChange={(e) => {
+                        if (e.target.files && e.target.files.length > 0) {
+                          void handleBatchUploadPdfs(e.target.files);
+                        }
+                        e.target.value = '';
+                      }}
+                    />
                     <FolderUp className="w-3.5 h-3.5" />
                     <span>
                       {isBatchImporting ? 'กำลังนำเข้า...' : '+ เพิ่มไฟล์ PDF วันอื่น'}
                     </span>
-                  </button>
+                  </label>
                 </div>
               </div>
 
@@ -972,8 +972,20 @@ export default function App() {
             </section>
           )}
 
-          {/* Loading Skeleton */}
-          {isLoading ? (
+          {/* Setup & File Upload View is ALWAYS accessible (even while loading or when no dataset is loaded) */}
+          {activeView === 'setup' ? (
+            <SetupAndRulesPanel
+              rules={rules}
+              onUpdateRules={setRules}
+              onUploadExcel={(f) => void handleUploadExcel(f)}
+              onUploadPdf={(f) => void handleUploadPdf(f)}
+              onReloadSample={() => void loadSampleFiles()}
+              excelFileName={excelFileName}
+              pdfFileName={pdfFileName}
+              summary={matchResult?.summary ?? null}
+              isLoading={isLoading}
+            />
+          ) : isLoading ? (
             <div className="space-y-4">
               <div className="grid grid-cols-2 md:grid-cols-6 gap-3.5">
                 {Array.from({ length: 6 }).map((_, i) => (
@@ -1009,7 +1021,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setActiveView('setup')}
-                  className="clay-btn-soft px-4 py-2 text-xs font-semibold"
+                  className="clay-btn-yellow px-4 py-2 text-xs font-semibold"
                 >
                   อัปโหลดไฟล์เอง
                 </button>
@@ -1122,20 +1134,6 @@ export default function App() {
                   onConfirmId={handleConfirmId}
                   onConfirmAllSuggested={handleConfirmAllSuggested}
                   onUpdateRemark={handleUpdateRemark}
-                />
-              )}
-
-              {activeView === 'setup' && (
-                <SetupAndRulesPanel
-                  rules={rules}
-                  onUpdateRules={setRules}
-                  onUploadExcel={(f) => void handleUploadExcel(f)}
-                  onUploadPdf={(f) => void handleUploadPdf(f)}
-                  onReloadSample={() => void loadSampleFiles()}
-                  excelFileName={excelFileName}
-                  pdfFileName={pdfFileName}
-                  summary={matchResult.summary}
-                  isLoading={isLoading}
                 />
               )}
 

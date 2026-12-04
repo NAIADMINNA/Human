@@ -1,5 +1,4 @@
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs';
 import type {
   PdfEmployee,
   PdfParseResult,
@@ -11,7 +10,49 @@ import {
   normalizeThaiName,
 } from './thaiPdfDecoder';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+let workerInitPromise: Promise<void> | null = null;
+
+/**
+ * Loads pdfjs-dist's bundled legacy WorkerMessageHandler onto globalThis.pdfjsWorker.
+ * This avoids spawning an external module Web Worker URL (/assets/pdf.worker.*.mjs),
+ * which can hang or fail under deployed auth proxies, iframes, CSP, subpath hosting,
+ * or older browsers that lack ES2025 APIs such as Promise.try.
+ */
+async function ensurePdfWorkerReady(): Promise<void> {
+  const g = globalThis as typeof globalThis & {
+    pdfjsWorker?: { WorkerMessageHandler?: unknown };
+  };
+  if (g.pdfjsWorker?.WorkerMessageHandler) {
+    return;
+  }
+  if (!workerInitPromise) {
+    workerInitPromise = import('pdfjs-dist/legacy/build/pdf.worker.min.mjs')
+      .then((workerMod) => {
+        g.pdfjsWorker = workerMod;
+      })
+      .catch((err) => {
+        workerInitPromise = null;
+        throw err;
+      });
+  }
+  await workerInitPromise;
+}
+
+function withTimeout<T>(
+  promise: Promise<T>,
+  ms: number,
+  message: string
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  return Promise.race([
+    promise.finally(() => {
+      if (timer !== undefined) clearTimeout(timer);
+    }),
+    new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error(message)), ms);
+    }),
+  ]);
+}
 
 interface PositionedToken {
   x: number;
@@ -28,50 +69,72 @@ const FOOTER_TIMESTAMP_REGEX = /^\d{1,2}\/[A-Za-z]{3}\/\d{4,5}/;
 export async function parseAttendancePdf(
   buffer: ArrayBuffer
 ): Promise<PdfParseResult> {
+  await ensurePdfWorkerReady();
+
   const data = new Uint8Array(buffer.slice(0));
-  const loadingTask = pdfjsLib.getDocument({ data, verbosity: 0 });
-  const doc = await loadingTask.promise;
+  const loadingTask = pdfjsLib.getDocument({
+    data,
+    verbosity: 0,
+    useSystemFonts: true,
+    disableFontFace: true,
+  });
 
   // First pass: extract positioned rows per page and detect document-level Crystal Reports Thai font encoding
   const pagesRows: Array<{ pageNum: number; rows: PositionedToken[][] }> = [];
   let isCrystalReportsDoc = false;
+  let pageCount = 0;
 
-  for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
-    const page = await doc.getPage(pageNum);
-    const content = await page.getTextContent();
+  try {
+    const doc = await withTimeout(
+      loadingTask.promise,
+      30_000,
+      'การอ่านไฟล์ PDF ใช้เวลานานเกินกำหนด กรุณาตรวจสอบว่าไฟล์ไม่เสียหายหรือไม่ได้ตั้งรหัสผ่าน'
+    );
+    pageCount = doc.numPages;
 
-    const rowBuckets = new Map<number, PositionedToken[]>();
-    for (const rawItem of content.items) {
-      if (!('str' in rawItem)) continue;
-      const str = rawItem.str.trim();
-      if (!str) continue;
+    for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
+      const page = await doc.getPage(pageNum);
+      const content = await page.getTextContent();
 
-      if (!isCrystalReportsDoc && hasCrystalReportsSignature(str)) {
-        isCrystalReportsDoc = true;
-      }
+      const rowBuckets = new Map<number, PositionedToken[]>();
+      for (const rawItem of content.items) {
+        if (!('str' in rawItem)) continue;
+        const str = rawItem.str.trim();
+        if (!str) continue;
 
-      const x = Math.round(rawItem.transform[4]);
-      const y = Math.round(rawItem.transform[5]);
+        if (!isCrystalReportsDoc && hasCrystalReportsSignature(str)) {
+          isCrystalReportsDoc = true;
+        }
 
-      let targetKey: number | null = null;
-      for (const existingY of rowBuckets.keys()) {
-        if (Math.abs(existingY - y) <= 3) {
-          targetKey = existingY;
-          break;
+        const x = Math.round(rawItem.transform[4]);
+        const y = Math.round(rawItem.transform[5]);
+
+        let targetKey: number | null = null;
+        for (const existingY of rowBuckets.keys()) {
+          if (Math.abs(existingY - y) <= 3) {
+            targetKey = existingY;
+            break;
+          }
+        }
+        if (targetKey === null) {
+          rowBuckets.set(y, [{ x, y, str }]);
+        } else {
+          rowBuckets.get(targetKey)!.push({ x, y, str });
         }
       }
-      if (targetKey === null) {
-        rowBuckets.set(y, [{ x, y, str }]);
-      } else {
-        rowBuckets.get(targetKey)!.push({ x, y, str });
-      }
-    }
 
-    const sortedYs = Array.from(rowBuckets.keys()).sort((a, b) => b - a);
-    const rows = sortedYs.map((y) =>
-      rowBuckets.get(y)!.sort((a, b) => a.x - b.x)
-    );
-    pagesRows.push({ pageNum, rows });
+      const sortedYs = Array.from(rowBuckets.keys()).sort((a, b) => b - a);
+      const rows = sortedYs.map((y) =>
+        rowBuckets.get(y)!.sort((a, b) => a.x - b.x)
+      );
+      pagesRows.push({ pageNum, rows });
+    }
+  } finally {
+    try {
+      await loadingTask.destroy();
+    } catch {
+      // Ignore cleanup errors
+    }
   }
 
   const employees: PdfEmployee[] = [];
@@ -196,7 +259,7 @@ export async function parseAttendancePdf(
   return {
     reportTitle,
     dateRange: dateRange || availableDates[0] || '',
-    pageCount: doc.numPages,
+    pageCount,
     employees,
     availableDates,
     crossPageFixedCount,

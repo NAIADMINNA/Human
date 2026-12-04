@@ -1,8 +1,9 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import {
   Clock,
   FileSpreadsheet,
   FileText,
+  Loader2,
   RotateCcw,
   Upload,
 } from 'lucide-react';
@@ -16,7 +17,7 @@ interface SetupAndRulesPanelProps {
   onReloadSample: () => void;
   excelFileName: string;
   pdfFileName: string;
-  summary: AttendanceSummary;
+  summary?: AttendanceSummary | null;
   isLoading: boolean;
 }
 
@@ -31,8 +32,6 @@ export function SetupAndRulesPanel({
   summary,
   isLoading,
 }: SetupAndRulesPanelProps) {
-  const excelInputRef = useRef<HTMLInputElement>(null);
-  const pdfInputRef = useRef<HTMLInputElement>(null);
   const [draggingTarget, setDraggingTarget] = useState<'excel' | 'pdf' | null>(null);
 
   return (
@@ -98,25 +97,29 @@ export function SetupAndRulesPanel({
               </div>
             </div>
             <div>
-              <input
-                ref={excelInputRef}
-                type="file"
-                accept=".xlsx,.xls,.csv"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) onUploadExcel(f);
-                  e.target.value = '';
-                }}
-              />
-              <button
-                type="button"
-                onClick={() => excelInputRef.current?.click()}
-                className="clay-btn-white inline-flex items-center gap-2 px-4 py-2 text-xs font-medium"
+              <label
+                className={`clay-btn-white inline-flex items-center gap-2 px-4 py-2 text-xs font-medium cursor-pointer select-none ${
+                  isLoading ? 'opacity-60 pointer-events-none' : ''
+                }`}
               >
-                <Upload className="w-3.5 h-3.5" />
-                <span>เลือกไฟล์ Excel / CSV</span>
-              </button>
+                <input
+                  type="file"
+                  accept=".xlsx,.xls,.csv"
+                  disabled={isLoading}
+                  className="sr-only"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) onUploadExcel(f);
+                    e.target.value = '';
+                  }}
+                />
+                {isLoading ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Upload className="w-3.5 h-3.5" />
+                )}
+                <span>{isLoading ? 'กำลังประมวลผลไฟล์...' : 'เลือกไฟล์ Excel / CSV'}</span>
+              </label>
             </div>
           </div>
 
@@ -156,25 +159,29 @@ export function SetupAndRulesPanel({
               </div>
             </div>
             <div>
-              <input
-                ref={pdfInputRef}
-                type="file"
-                accept=".pdf"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) onUploadPdf(f);
-                  e.target.value = '';
-                }}
-              />
-              <button
-                type="button"
-                onClick={() => pdfInputRef.current?.click()}
-                className="clay-btn-white inline-flex items-center gap-2 px-4 py-2 text-xs font-medium"
+              <label
+                className={`clay-btn-white inline-flex items-center gap-2 px-4 py-2 text-xs font-medium cursor-pointer select-none ${
+                  isLoading ? 'opacity-60 pointer-events-none' : ''
+                }`}
               >
-                <Upload className="w-3.5 h-3.5" />
-                <span>เลือกไฟล์ PDF รายงานเวลา</span>
-              </button>
+                <input
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  disabled={isLoading}
+                  className="sr-only"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) onUploadPdf(f);
+                    e.target.value = '';
+                  }}
+                />
+                {isLoading ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Upload className="w-3.5 h-3.5" />
+                )}
+                <span>{isLoading ? 'กำลังอ่านไฟล์ PDF...' : 'เลือกไฟล์ PDF รายงานเวลา'}</span>
+              </label>
             </div>
           </div>
         </div>
@@ -355,6 +362,7 @@ export function SetupAndRulesPanel({
       </section>
 
       {/* Summary Breakdown by Employment Type */}
+      {summary && summary.byEmploymentType.length > 0 && (
       <section className="clay-card overflow-hidden">
         <div className="px-6 py-4 border-b border-sky-100">
           <h2 className="font-display text-sm font-semibold text-[#143254]">
@@ -408,6 +416,7 @@ export function SetupAndRulesPanel({
           </table>
         </div>
       </section>
+      )}
     </div>
   );
 }

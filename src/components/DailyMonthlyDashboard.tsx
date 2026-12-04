@@ -371,20 +371,6 @@ export function DailyMonthlyDashboard({
           </div>
 
           <div className="flex items-center gap-2.5 flex-wrap shrink-0">
-            <input
-              ref={batchInputRef}
-              type="file"
-              accept=".pdf"
-              multiple
-              className="hidden"
-              onChange={(e) => {
-                if (e.target.files && e.target.files.length > 0) {
-                  onBatchUploadPdfs(e.target.files);
-                }
-                e.target.value = '';
-              }}
-            />
-
             {availableMonths.length > 1 && (
               <select
                 aria-label="เลือกเดือนที่ต้องการดู"
@@ -403,19 +389,32 @@ export function DailyMonthlyDashboard({
               </select>
             )}
 
-            <button
-              type="button"
-              disabled={isBatchImporting}
-              onClick={() => batchInputRef.current?.click()}
-              className="clay-btn-yellow inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold disabled:opacity-60 whitespace-nowrap shrink-0"
+            <label
+              className={`clay-btn-yellow inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer select-none ${
+                isBatchImporting ? 'opacity-60 pointer-events-none' : ''
+              }`}
             >
+              <input
+                ref={batchInputRef}
+                type="file"
+                accept=".pdf,application/pdf"
+                multiple
+                disabled={isBatchImporting}
+                className="sr-only"
+                onChange={(e) => {
+                  if (e.target.files && e.target.files.length > 0) {
+                    onBatchUploadPdfs(e.target.files);
+                  }
+                  e.target.value = '';
+                }}
+              />
               <FolderUp className="w-4 h-4" />
               <span>
                 {isBatchImporting
                   ? 'กำลังนำเข้าไฟล์...'
                   : 'นำเข้า PDF รายวัน'}
               </span>
-            </button>
+            </label>
 
             {canSaveCurrentDay && (
               <button
